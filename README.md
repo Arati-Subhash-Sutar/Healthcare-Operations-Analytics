@@ -1,67 +1,49 @@
-# Indian Hospital Patient Flow, Readmission Risk & Air Pollution Analytics
+# Indian Hospital Patient Flow, Readmission & Air Pollution Analysis
 
-An end-to-end healthcare operations and clinical analytics project analyzing **15,757 cardiac hospital admissions** from Hero DMC Heart Institute (Ludhiana, Punjab) joined with daily ambient air pollution logs.
+I built this end-to-end data analytics project to practice **SQL, Python, Pandas, NumPy, Matplotlib, and Seaborn** on a real-world Indian healthcare dataset. The analysis covers **15,757 cardiac admissions** from Hero DMC Heart Institute (Ludhiana, Punjab) joined with daily city air pollution logs.
 
-## Tech Stack & Architecture
-* **Database & Querying:** SQLite (`hospital_ops.db`), SQL (CTEs, `LEFT JOIN`, Window Functions)
-* **Data Engineering & Math:** Python, Pandas, NumPy (`np.select`, `np.where`)
-* **Statistical Visualization:** Matplotlib, Seaborn (300 DPI publication visuals)
-
-```text
-Raw CSVs (Admissions, Pollution, Mortality)
-       │
-       ▼  [src/db_setup.py]
-SQLite Relational Database (hospital_ops.db)
-       │
-       ▼  [sql/analytical_queries.sql + src/transform.py]
-Cleaned & Feature-Engineered Dataset (Comorbidity Risk + CPCB AQI Buckets)
-       │
-       ▼  [notebooks/01_eda_storytelling.ipynb]
-Executive Statistical Visuals (visuals/*.png)
-```
+## How the Project Works
+1. **Database Setup (`src/db_setup.py`):** Loads the raw CSV files into a local SQLite database (`hospital_ops.db`) with standardized column names.
+2. **SQL Querying (`sql/analytical_queries.sql`):** Uses `CTEs`, `LEFT JOIN`, and window functions (`LAG`, `ROW_NUMBER`) to track repeat patients and match admissions with daily AQI records.
+3. **Data Cleaning & Feature Engineering (`src/transform.py`):** Cleans messy text entries in lab columns, groups chronic conditions into risk tiers (`Low`, `Moderate`, `High`), and buckets AQI using Indian CPCB standards.
+4. **Visual Storytelling (`notebooks/01_eda_storytelling.ipynb`):** Generates 300 DPI statistical charts saved in `visuals/`.
 
 ---
 
-## Key Findings & Visual Insights
+## Key Charts & Findings
 
-### 1. Emergency Admissions & Comorbidity Risk Drive Mortality
-* **69% of all admissions** arrive via Emergency (`E`), with an average length of stay of **7.0 days** (vs. 5.0 days for scheduled OPD).
-* Patients with **3+ chronic conditions** (`High Risk`) experience significantly longer ICU stays and **>11% Emergency mortality**—nearly 17x higher than OPD visits.
+### 1. Comorbidity Load vs. ICU Stay & Mortality
+Emergency admissions account for **69% of hospital volume**, and patients with **3+ chronic conditions** face **>11% Emergency mortality** alongside longer ICU stays.
 
 ![Comorbidity Risk Impact](visuals/01_comorbidity_risk_impact.png)
 
-### 2. Air Quality (AQI) Spikes Correlate with Emergency Cardiac Surges
-* Joining hospital logs with Ludhiana air quality data (`6,546 matched admissions`) shows upward pressure on daily Emergency cardiac visits once AQI crosses the **CPCB Poor threshold (>200)**.
+### 2. Air Pollution (AQI) vs. Emergency Cardiac Visits
+Matching admissions with Ludhiana air quality data (`6,546` rows) shows higher daily Emergency cardiac visits when AQI rises above **200**.
 
 ![Pollution Impact](visuals/02_pollution_er_impact.png)
 
-### 3. Seasonal & Early-Week Bed Bottlenecks
-* Hospital bed demand peaks during **winter smog months (November–February)** and early weekdays (**Monday–Wednesday**), creating predictable ICU staffing bottlenecks.
+### 3. Seasonal & Day-of-Week Bed Demand
+Hospital admissions peak during **winter months (November–February)** and early in the week (**Monday–Wednesday**).
 
 ![Seasonal Bottleneck Heatmap](visuals/03_seasonal_bottleneck_heatmap.png)
 
-### 4. Clinical Biomarker Thresholds (`EF` & `Creatinine`)
-* Patients ending in critical outcomes (`EXPIRY`) exhibit markedly lower **Ejection Fraction (`<40%`)** and elevated **Serum Creatinine**, providing clear early-triage warning thresholds.
+### 4. Lab Biomarkers Across Outcomes (`EF` & `Creatinine`)
+Critical outcomes (`EXPIRY`) cluster heavily among patients with **Ejection Fraction below 40%** and elevated **Serum Creatinine**.
 
 ![Biomarker Outcomes](visuals/04_biomarker_outcomes.png)
 
 ---
 
-## Operational Recommendations
-1. **Dynamic Winter ICU Staffing:** Increase cardiac ICU nurse-to-bed ratios by 15–20% during November–February and on Mondays/Tuesdays.
-2. **AQI Early-Warning Protocol:** Trigger automated outpatient tele-follow-ups for `High Risk (3+)` cardiac patients whenever local AQI exceeds 200.
-3. **Rapid Triage Flagging:** Flag Emergency arrivals with `EF < 40%` and elevated `Creatinine` for immediate cardiology consults.
-
----
+## Project Structure
+* `docs/` — Business Requirements Document (`BRD.md`), `DATA_DICTIONARY.md`, and `EXECUTIVE_SUMMARY.md`
+* `sql/` — SQL queries (`analytical_queries.sql`)
+* `src/` — Python scripts for SQLite ingestion (`db_setup.py`) and Pandas/NumPy cleaning (`transform.py`)
+* `notebooks/` — Jupyter Notebook with full EDA and chart code
+* `visuals/` — Exported 300 DPI PNG charts
 
 ## How to Run Locally
 ```bash
-# 1. Install dependencies
 pip install -r requirements.txt
-
-# 2. Build the SQLite database from raw CSVs
 python src/db_setup.py
-
-# 3. Verify SQL extraction & feature engineering
 python src/transform.py
 ```
